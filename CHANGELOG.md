@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are documented here. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-08-28
+
+First release. Alpha: the counts and the word list are in place, the
+Markdown syntax itself is still counted as prose.
+
+### Added
+
+- Status bar word count for Markdown and plain text, switching to the
+  selection when there is one.
+- Statistics panel in the activity bar: characters, characters without
+  spaces, words, sentences, paragraphs, and the word-frequency list.
+- Clicking a word in the list highlights every occurrence in the
+  editor; clicking it again clears the highlight.
+- Toggle to hide grammatical words, with a French and an English list.
+- Blog front matter (`---` YAML, `+++` TOML) skipped from the counts.
+- Word and sentence segmentation through `Intl.Segmenter`, with
+  hyphenated compounds kept whole and French elisions folded onto the
+  word they lean on.
+- Settings: `locale`, `statusBarLanguages`, `skipFrontMatter`,
+  `fontSize`.
+- French localisation of the interface and the settings.
