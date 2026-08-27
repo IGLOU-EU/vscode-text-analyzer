@@ -1,0 +1,28 @@
+.vscode/**
+.vscode-test/**
+.vscode-test.mjs
+src/**
+out/**
+test/**
+test-fixtures/**
+docs/**
+node_modules/**
+.gitignore
+.git/**
+.github/**
+.gitlab-ci.yml
+esbuild.js
+eslint.config.mjs
+tsconfig.json
+tsconfig.test.json
+vitest.config.ts
+coverage/**
+AGENTS.md
+CONTRIBUTING.md
+*.local*
+**/*.map
+**/*.ts
+resources/icon.svg
+media/screenshot.png
+# Kept in the .vsix: dist/extension.js, media/stats.*, media/codicon.*, l10n/**, package.nls*.json, resources/icon.png, resources/text.svg, README.md, LICENSE, PATENTS, CHANGELOG.md
+# The README screenshot ships only in the git repo (referenced by absolute raw URL), not in the .vsix.
