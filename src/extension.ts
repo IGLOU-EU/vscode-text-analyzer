@@ -66,21 +66,27 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
 
-    const inStatusBar = config.statusBarLanguages.includes(editor.document.languageId);
     // Outside the writing languages, analysis is the price of an open panel and nothing else.
-    if (!inStatusBar && !provider.visible) {
+    const inStatusBar = config.statusBarLanguages.includes(editor.document.languageId);
+    const counting = inStatusBar || provider.visible;
+    if (!counting && highlighted === null) {
       status.hide();
       return;
     }
 
+    // A highlight outlives the panel on purpose, so it must keep following the edits that move it.
     const scope = scopeOf(editor, config);
+    paintHighlight(editor, scope, config);
+    if (!counting) {
+      status.hide();
+      return;
+    }
+
     const joined = scope.segments.map((s) => s.text).join('\n\n');
     const stats = analyzeText(joined, config.locale);
 
     if (inStatusBar) status.show(stats, config.locale, scope.isSelection);
     else status.hide();
-
-    paintHighlight(editor, scope, config);
 
     if (!provider.visible) return;
     const ranked = rankWords(joined, config.locale, { hideStopwords });

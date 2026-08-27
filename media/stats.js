@@ -76,15 +76,16 @@
         payload.words.length === 0
           ? `<p class="ta-empty">${esc(s.noWords)}</p>`
           : `<p class="ta-caption">${esc(caption)}</p>
-      <ul class="ta-words" role="listbox">
+      <ul class="ta-words">
         ${payload.words
           .map((/** @type {{word: string, count: number}} */ entry) => {
             const selected = entry.word === payload.highlighted;
-            return `<li class="ta-word" role="option" tabindex="0" aria-selected="${selected}"
+            // A toggle button: pressed means this word is the one lit up in the editor.
+            return `<li><button type="button" class="ta-word" aria-pressed="${selected}"
               data-word="${esc(entry.word)}"
               title="${esc(selected ? s.clearHighlight : s.clickToHighlight)}"
             ><span class="ta-word-text">${esc(entry.word)}</span
-            ><span class="ta-word-count">${esc(number.format(entry.count))}</span></li>`;
+            ><span class="ta-word-count">${esc(number.format(entry.count))}</span></button></li>`;
           })
           .join('')}
       </ul>`
@@ -103,13 +104,8 @@
     }
     for (const row of document.querySelectorAll('.ta-word')) {
       const word = row.getAttribute('data-word');
+      // A button fires click on Enter and Space too, so there is no key handling to write.
       row.addEventListener('click', () => vscode.postMessage({ type: 'pickWord', word }));
-      row.addEventListener('keydown', (event) => {
-        const key = /** @type {KeyboardEvent} */ (event).key;
-        if (key !== 'Enter' && key !== ' ') return;
-        event.preventDefault(); // Space would scroll the panel instead of picking the word
-        vscode.postMessage({ type: 'pickWord', word });
-      });
     }
   }
 

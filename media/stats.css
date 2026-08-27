@@ -98,25 +98,32 @@ h2:first-child {
   font-size: var(--ta-fs-small);
 }
 
+/* The negative margin lets the hover and selection background reach the panel edges, the way
+   the editor's own lists behave. */
 .ta-words {
-  margin: 0;
+  margin: 0 -12px;
   padding: 0;
   list-style: none;
 }
 
-/* The negative margin lets the hover and selection background reach the panel edges, the way
-   the editor's own lists behave. */
+/* Each row is a real toggle button, so the keyboard and the screen reader get the behaviour for
+   free. Everything below undoes the browser's button styling. */
 .ta-word {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 -12px;
+  width: 100%;
   padding: 6px 12px;
+  border: none;
   border-top: 1px solid var(--ta-rule);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.ta-word:first-child {
+.ta-words li:first-child .ta-word {
   border-top: none;
 }
 
@@ -124,9 +131,9 @@ h2:first-child {
   background: var(--vscode-list-hoverBackground);
 }
 
-/* Selected, not focused: clicking a word sends the focus back to the editor, where the
+/* Pressed, not focused: clicking a word sends the reader back to the editor, where the
    highlight is. */
-.ta-word[aria-selected='true'] {
+.ta-word[aria-pressed='true'] {
   background: var(--vscode-list-inactiveSelectionBackground);
   color: var(--vscode-list-inactiveSelectionForeground, var(--vscode-foreground));
 }
@@ -149,7 +156,7 @@ h2:first-child {
 
 /* The marker doubles the selection background with a glyph, so the state survives a
    high-contrast theme where the background may not read. */
-.ta-word[aria-selected='true'] .ta-word-count::after {
+.ta-word[aria-pressed='true'] .ta-word-count::after {
   content: ' \25C6'; /* black diamond */
 }
 
