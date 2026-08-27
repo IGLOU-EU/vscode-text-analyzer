@@ -1,0 +1,14 @@
+{
+  "ext.displayName": "Text Analyzer",
+  "ext.description": "Live character, word, sentence and paragraph counts, with a clickable word-frequency list, for writing prose.",
+  "cmd.category": "Text Analyzer",
+  "cmd.openPanel": "Open Statistics Panel",
+  "cmd.clearHighlight": "Clear Word Highlight",
+  "view.container.title": "Text Analyzer",
+  "view.stats.name": "Statistics",
+  "config.title": "Text Analyzer",
+  "config.locale.desc": "Language the text is analysed in, as a BCP 47 tag (`fr`, `en-GB`). It drives where words and sentences are cut, and which stopword list the panel filter uses. Empty follows the editor language.",
+  "config.statusBarLanguages.desc": "Language identifiers analysed continuously, with their word count in the status bar. Any other file is analysed only while the statistics panel is open.",
+  "config.skipFrontMatter.desc": "Skip the metadata header of a blog post (`---` YAML or `+++` TOML) instead of counting it as prose. A selection is always counted as selected, header included.",
+  "config.fontSize.desc": "Base font size of the statistics panel in pixels, which the rest of its text scales from. `0` follows the editor font size."
+}

@@ -1,0 +1,32 @@
+// Adapter: reads the textAnalyzer settings. The locale is resolved here, once, so the rest of
+// the extension only ever sees a tag the segmenters accept.
+import * as vscode from 'vscode';
+import { resolveLocale } from '../core/locale';
+
+export interface TextAnalyzerConfig {
+  readonly locale: string; // resolved BCP-47 tag, never the raw override
+  readonly statusBarLanguages: readonly string[];
+  readonly skipFrontMatter: boolean;
+  readonly fontSizePx: number; // panel base font size. 0 = follow the editor font size
+}
+
+/**
+ * Read the settings for a document. The scope matters: `locale` and `skipFrontMatter` are
+ * per-resource, so a blog folder can differ from a novel folder in the same window.
+ */
+export function readConfig(scope?: vscode.Uri): TextAnalyzerConfig {
+  const c = vscode.workspace.getConfiguration('textAnalyzer', scope);
+  return {
+    locale: resolveLocale(c.get<string>('locale', ''), vscode.env.language),
+    statusBarLanguages: c.get<string[]>('statusBarLanguages', []),
+    skipFrontMatter: c.get<boolean>('skipFrontMatter', true),
+    fontSizePx: c.get<number>('fontSize', 13),
+  };
+}
+
+export function onConfigChange(callback: () => void): vscode.Disposable {
+  return vscode.workspace.onDidChangeConfiguration((e) => {
+    if (!e.affectsConfiguration('textAnalyzer')) return; // early return
+    callback();
+  });
+}

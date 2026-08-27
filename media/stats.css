@@ -1,0 +1,160 @@
+/* Text Analyzer panel. One narrow column, theme variables only, no animation and no transition:
+   the panel updates while you type, and movement in the corner of the eye is the last thing a
+   writer needs. Every font size is in em off one base, so the whole panel scales with the user's
+   chosen size, for accessibility. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px 12px 16px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size, 13px); /* the base every size scales from, for accessibility */
+  overflow-x: hidden;
+}
+
+:root {
+  /* Relative steps so every size follows the user's base font, keeping the panel's hierarchy. */
+  --ta-fs-small: 0.85em;
+  --ta-fs-large: 1.69em;
+  --ta-rule: var(--vscode-panel-border, color-mix(in srgb, var(--vscode-foreground) 10%, transparent));
+}
+
+h2 {
+  margin: 20px 0 6px;
+  color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
+  font-size: var(--ta-fs-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+h2:first-child {
+  margin-top: 0;
+}
+
+/* The headline number: how many words, the one figure a writer glances at. */
+.ta-total {
+  font-size: var(--ta-fs-large);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.ta-total-label {
+  margin-bottom: 8px;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-size: var(--ta-fs-small);
+}
+
+.ta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.ta-row dt {
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-size: var(--ta-fs-small);
+}
+
+.ta-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums; /* the numbers must not dance as the counts change */
+}
+
+.ta-stats {
+  margin: 0;
+}
+
+.ta-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.ta-toggle input {
+  margin: 0;
+  accent-color: var(--vscode-checkbox-background, var(--vscode-button-background));
+}
+
+.ta-toggle label {
+  font-size: var(--ta-fs-small);
+}
+
+.ta-toggle input:disabled + label {
+  color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
+}
+
+.ta-caption {
+  margin: 4px 0 6px;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-size: var(--ta-fs-small);
+}
+
+.ta-words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The negative margin lets the hover and selection background reach the panel edges, the way
+   the editor's own lists behave. */
+.ta-word {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--ta-rule);
+  cursor: pointer;
+}
+
+.ta-word:first-child {
+  border-top: none;
+}
+
+.ta-word:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+/* Selected, not focused: clicking a word sends the focus back to the editor, where the
+   highlight is. */
+.ta-word[aria-selected='true'] {
+  background: var(--vscode-list-inactiveSelectionBackground);
+  color: var(--vscode-list-inactiveSelectionForeground, var(--vscode-foreground));
+}
+
+.ta-word:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px; /* drawn inside, so it never widens a narrow panel */
+}
+
+.ta-word-text {
+  min-width: 0;
+  overflow-wrap: anywhere; /* a long compound wraps rather than pushing its count out of view */
+}
+
+.ta-word-count {
+  flex: none;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+/* The marker doubles the selection background with a glyph, so the state survives a
+   high-contrast theme where the background may not read. */
+.ta-word[aria-selected='true'] .ta-word-count::after {
+  content: ' \25C6'; /* black diamond */
+}
+
+.ta-empty {
+  margin: 0;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font-size: var(--ta-fs-small);
+}
