@@ -1,10 +1,17 @@
-/* Text Analyzer panel. One narrow column, theme variables only, no animation and no transition:
-   the panel updates while you type, and movement in the corner of the eye is the last thing a
-   writer needs. Every font size is in em off one base, so the whole panel scales with the user's
-   chosen size, for accessibility. */
+/* Text Analyzer panel. One narrow column, theme variables only, no animation and
+   no transition: the panel redraws while the user types, and movement in the
+   corner of the eye is the last thing a writer needs. Every font size is in em
+   off one base injected on body, so the whole panel scales for accessibility. */
 
 * {
   box-sizing: border-box;
+}
+
+:root {
+  /* Relative steps so every size follows the user's base font. */
+  --ta-fs-small: 0.85em;
+  --ta-fs-large: 1.69em;
+  --ta-rule: var(--vscode-panel-border, color-mix(in srgb, var(--vscode-foreground) 10%, transparent));
 }
 
 body {
@@ -13,63 +20,99 @@ body {
   color: var(--vscode-foreground);
   background: var(--vscode-sideBar-background, var(--vscode-editor-background));
   font-family: var(--vscode-font-family);
-  font-size: var(--vscode-font-size, 13px); /* the base every size scales from, for accessibility */
+  font-size: var(--vscode-font-size, 13px); /* overridden from the fontSize setting */
+  line-height: 1.4;
   overflow-x: hidden;
 }
 
-:root {
-  /* Relative steps so every size follows the user's base font, keeping the panel's hierarchy. */
-  --ta-fs-small: 0.85em;
-  --ta-fs-large: 1.69em;
-  --ta-rule: var(--vscode-panel-border, color-mix(in srgb, var(--vscode-foreground) 10%, transparent));
+/* Summary card: every number lives in one glanceable surface. */
+.ta-summary {
+  padding: 12px;
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
 }
 
-h2 {
-  margin: 20px 0 6px;
-  color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
+.ta-scope {
+  margin: 0 0 4px;
   font-size: var(--ta-fs-small);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  line-height: 1.6; /* identical in both modes so toggling scope never shifts the card */
 }
 
-h2:first-child {
-  margin-top: 0;
+.ta-scope-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+/* Selection mode: a filled badge, visible at a glance without reading. The badge
+   pair is contrast-guaranteed by every theme. The negative margin keeps the text
+   aligned with the card content in both modes. */
+.ta-scope--selection .ta-scope-label {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: -6px;
+  border-radius: 4px;
+  background: var(--vscode-badge-background, var(--vscode-button-background));
+  color: var(--vscode-badge-foreground, var(--vscode-button-foreground));
 }
 
 /* The headline number: how many words, the one figure a writer glances at. */
-.ta-total {
+.ta-hero {
+  display: flex;
+  flex-wrap: wrap; /* the label drops below the number at huge font sizes */
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+.ta-hero-value {
   font-size: var(--ta-fs-large);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums; /* the number must not dance while typing */
 }
 
-.ta-total-label {
-  margin-bottom: 8px;
-  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+.ta-hero-label {
   font-size: var(--ta-fs-small);
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
 }
 
-.ta-row {
+/* Secondary counters, inside the card, below a rule. */
+.ta-stats {
+  margin: 8px 0 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--ta-rule);
+}
+
+.ta-stat {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   padding: 4px 0;
 }
 
-.ta-row dt {
-  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+.ta-stat dt {
+  min-width: 0; /* long labels wrap at large accessibility font sizes */
   font-size: var(--ta-fs-small);
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
 }
 
-.ta-row dd {
+.ta-stat dd {
   margin: 0;
-  font-variant-numeric: tabular-nums; /* the numbers must not dance as the counts change */
+  flex: none; /* the number never compresses, the label wraps instead */
+  font-variant-numeric: tabular-nums;
 }
 
-.ta-stats {
-  margin: 0;
+.ta-heading {
+  margin: 20px 0 6px; /* 20px is the inter-section gap, carried here only */
+  font-size: var(--ta-fs-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground));
 }
 
 .ta-toggle {
@@ -80,36 +123,52 @@ h2:first-child {
 }
 
 .ta-toggle input {
+  width: 1em; /* the checkbox follows the accessibility font size */
+  height: 1em;
   margin: 0;
+  flex: none;
   accent-color: var(--vscode-checkbox-background, var(--vscode-button-background));
+}
+
+.ta-toggle input:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
 }
 
 .ta-toggle label {
   font-size: var(--ta-fs-small);
+  cursor: pointer;
 }
 
+.ta-toggle input:disabled {
+  cursor: default;
+}
+
+/* Disabled is doubled by the label text itself, never carried by colour alone. */
 .ta-toggle input:disabled + label {
   color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
+  cursor: default;
 }
 
 .ta-caption {
   margin: 4px 0 6px;
-  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
   font-size: var(--ta-fs-small);
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
 }
 
-/* The negative margin lets the hover and selection background reach the panel edges, the way
-   the editor's own lists behave. */
+/* The negative margin lets hover and selection backgrounds reach the panel
+   edges, the way the editor's own lists behave. */
 .ta-words {
   margin: 0 -12px;
   padding: 0;
   list-style: none;
 }
 
-/* Each row is a real toggle button, so the keyboard and the screen reader get the behaviour for
+/* Each row is a real toggle button, so keyboard and screen reader come for
    free. Everything below undoes the browser's button styling. */
 .ta-word {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   width: 100%;
@@ -127,15 +186,9 @@ h2:first-child {
   border-top: none;
 }
 
-.ta-word:hover {
+/* Hover only on unpressed rows: the active row must not change under the cursor. */
+.ta-word:not([aria-pressed='true']):hover {
   background: var(--vscode-list-hoverBackground);
-}
-
-/* Pressed, not focused: clicking a word sends the reader back to the editor, where the
-   highlight is. */
-.ta-word[aria-pressed='true'] {
-  background: var(--vscode-list-inactiveSelectionBackground);
-  color: var(--vscode-list-inactiveSelectionForeground, var(--vscode-foreground));
 }
 
 .ta-word:focus-visible {
@@ -145,23 +198,56 @@ h2:first-child {
 
 .ta-word-text {
   min-width: 0;
-  overflow-wrap: anywhere; /* a long compound wraps rather than pushing its count out of view */
+  overflow-wrap: anywhere; /* a long word wraps rather than pushing its count away */
 }
 
 .ta-word-count {
   flex: none;
+  font-size: var(--ta-fs-small);
   color: var(--vscode-descriptionForeground, var(--vscode-foreground));
   font-variant-numeric: tabular-nums;
 }
 
-/* The marker doubles the selection background with a glyph, so the state survives a
-   high-contrast theme where the background may not read. */
-.ta-word[aria-pressed='true'] .ta-word-count::after {
-  content: ' \25C6'; /* black diamond */
+/* Pressed row: three redundant signals (background, left bar, glyph) so the
+   state survives high-contrast themes where backgrounds may not read. The bar is
+   an inset shadow, not a border, so it shifts nothing in the row geometry. */
+.ta-word[aria-pressed='true'] {
+  background: var(--vscode-list-activeSelectionBackground, var(--vscode-list-inactiveSelectionBackground));
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  box-shadow: inset 3px 0 0 var(--vscode-focusBorder, currentColor);
 }
 
+.ta-word[aria-pressed='true'] .ta-word-count {
+  color: inherit; /* description gray can vanish on the selection background */
+}
+
+.ta-word[aria-pressed='true'] .ta-word-text::before {
+  /* Declared twice on purpose: the alt-text syntax silences the marker for screen readers, and a
+     renderer that does not know it drops the whole declaration, leaving the first one to apply. */
+  content: '\25C6\0020';
+  content: '\25C6\0020' / '';
+}
+
+/* Empty states */
 .ta-empty {
+  margin: 20px 0 0;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.ta-empty-glyph {
+  margin: 0 0 6px;
+  font-size: var(--ta-fs-large);
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.ta-empty-text {
   margin: 0;
   color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+}
+
+.ta-none {
+  margin: 8px 0 0;
   font-size: var(--ta-fs-small);
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
 }

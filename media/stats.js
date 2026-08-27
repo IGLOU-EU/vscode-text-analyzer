@@ -32,7 +32,11 @@
 
     const s = payload.strings;
     if (!payload.stats) {
-      app.innerHTML = `<p class="ta-empty">${esc(s.noEditor)}</p>`;
+      // The pilcrow is decoration, hidden from screen readers so only the sentence is announced.
+      app.innerHTML = `<div class="ta-empty">
+        <p class="ta-empty-glyph" aria-hidden="true">&para;</p>
+        <p class="ta-empty-text">${esc(s.noEditor)}</p>
+      </div>`;
       return;
     }
 
@@ -52,18 +56,24 @@
         : fill(s.distinctWords, { total: number.format(payload.distinctWords) });
 
     app.innerHTML = `
-      <h2>${esc(payload.isSelection ? s.selection : s.document)}</h2>
-      <div class="ta-total">${esc(number.format(stats.words))}</div>
-      <div class="ta-total-label">${esc(s.words)}</div>
-      <dl class="ta-stats">
-        ${rows
-          .map(
-            ([label, value]) =>
-              `<div class="ta-row"><dt>${esc(label)}</dt><dd>${esc(number.format(Number(value)))}</dd></div>`,
-          )
-          .join('')}
-      </dl>
-      <h2>${esc(s.wordList)}</h2>
+      <section class="ta-summary">
+        <h2 class="ta-scope${payload.isSelection ? ' ta-scope--selection' : ''}">
+          <span class="ta-scope-label">${esc(payload.isSelection ? s.selection : s.document)}</span>
+        </h2>
+        <p class="ta-hero">
+          <span class="ta-hero-value">${esc(number.format(stats.words))}</span>
+          <span class="ta-hero-label">${esc(s.words)}</span>
+        </p>
+        <dl class="ta-stats">
+          ${rows
+            .map(
+              ([label, value]) =>
+                `<div class="ta-stat"><dt>${esc(label)}</dt><dd>${esc(number.format(Number(value)))}</dd></div>`,
+            )
+            .join('')}
+        </dl>
+      </section>
+      <h2 class="ta-heading">${esc(s.wordList)}</h2>
       <div class="ta-toggle">
         <input type="checkbox" id="ta-hide-stopwords"${payload.hideStopwords ? ' checked' : ''}${
           payload.stopwordsAvailable ? '' : ' disabled'
@@ -74,13 +84,15 @@
       </div>
       ${
         payload.words.length === 0
-          ? `<p class="ta-empty">${esc(s.noWords)}</p>`
+          ? // The checkbox above stays: it is the way out when the stopword filter hid everything.
+            `<p class="ta-none">${esc(s.noWords)}</p>`
           : `<p class="ta-caption">${esc(caption)}</p>
       <ul class="ta-words">
         ${payload.words
           .map((/** @type {{word: string, count: number}} */ entry) => {
             const selected = entry.word === payload.highlighted;
-            // A toggle button: pressed means this word is the one lit up in the editor.
+            // A toggle button: pressed means this word is the one lit up in the editor. The
+            // pressed row's marker glyph comes from CSS, it is not part of the markup.
             return `<li><button type="button" class="ta-word" aria-pressed="${selected}"
               data-word="${esc(entry.word)}"
               title="${esc(selected ? s.clearHighlight : s.clickToHighlight)}"
