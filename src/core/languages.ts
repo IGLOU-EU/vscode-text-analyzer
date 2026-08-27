@@ -1,61 +1,206 @@
-// The languages the pickers offer. Every ISO 639-1 code is listed, because a writer whose language
-// is missing from the list has no way in, and segmentation works for all of them: ICU applies the
-// Unicode rules to any valid tag. The setting still accepts a tag typed by hand, so a regional
-// variant or a three-letter code is never out of reach either.
+// The languages the pickers offer, one per ISO 639-1 code. A writer whose language is missing from
+// a list has no way in, and there is no reason to exclude any: ICU applies the Unicode
+// segmentation rules to every valid tag, named or not. The setting also accepts a tag typed by
+// hand, so a regional variant such as en-GB is never out of reach either.
 //
-// Names are not stored. They come from Intl.DisplayNames at runtime, in the interface language,
-// which keeps the list translated without a single string to maintain.
+// Each language is named in itself. That privileges no interface language and needs no
+// translation. The names are frozen here rather than resolved through Intl.DisplayNames, because
+// the ICU bundled with VSCode is smaller than a standalone Node's: it cannot name 51 of these and
+// hands back the bare code, which would show "Ss" where Swati belongs. Regenerating this table
+// therefore needs a full-ICU Node, and the capitalisation only applies to the scripts where
+// sentence case exists, Georgian and Arabic having none.
+//
+// Where ICU names two languages alike, "ak" and "tw" both being Akan, the tag settles it: two
+// identical rows are two rows nobody can choose between.
 
 export interface AnalysisLanguage {
   readonly tag: string;
   readonly label: string;
 }
 
-export const ANALYSIS_LANGUAGE_TAGS: readonly string[] = [
-  'aa', 'ab', 'ae', 'af', 'ak', 'am', 'an', 'ar', 'as', 'av', 'ay', 'az',
-  'ba', 'be', 'bg', 'bh', 'bi', 'bm', 'bn', 'bo', 'br', 'bs', 'ca', 'ce',
-  'ch', 'co', 'cr', 'cs', 'cu', 'cv', 'cy', 'da', 'de', 'dv', 'dz', 'ee',
-  'el', 'en', 'eo', 'es', 'et', 'eu', 'fa', 'ff', 'fi', 'fj', 'fo', 'fr',
-  'fy', 'ga', 'gd', 'gl', 'gn', 'gu', 'gv', 'ha', 'he', 'hi', 'ho', 'hr',
-  'ht', 'hu', 'hy', 'hz', 'ia', 'id', 'ie', 'ig', 'ii', 'ik', 'io', 'is',
-  'it', 'iu', 'ja', 'jv', 'ka', 'kg', 'ki', 'kj', 'kk', 'kl', 'km', 'kn',
-  'ko', 'kr', 'ks', 'ku', 'kv', 'kw', 'ky', 'la', 'lb', 'lg', 'li', 'ln',
-  'lo', 'lt', 'lu', 'lv', 'mg', 'mh', 'mi', 'mk', 'ml', 'mn', 'mr', 'ms',
-  'mt', 'my', 'na', 'nb', 'nd', 'ne', 'ng', 'nl', 'nn', 'no', 'nr', 'nv',
-  'ny', 'oc', 'oj', 'om', 'or', 'os', 'pa', 'pi', 'pl', 'ps', 'pt', 'qu',
-  'rm', 'rn', 'ro', 'ru', 'rw', 'sa', 'sc', 'sd', 'se', 'sg', 'si', 'sk',
-  'sl', 'sm', 'sn', 'so', 'sq', 'sr', 'ss', 'st', 'su', 'sv', 'sw', 'ta',
-  'te', 'tg', 'th', 'ti', 'tk', 'tl', 'tn', 'to', 'tr', 'ts', 'tt', 'tw',
-  'ty', 'ug', 'uk', 'ur', 'uz', 've', 'vi', 'vo', 'wa', 'wo', 'xh', 'yi',
-  'yo', 'za', 'zh', 'zu',
+export const ANALYSIS_LANGUAGES: readonly AnalysisLanguage[] = [
+  { tag: 'ab', label: 'Abkhazian' },
+  { tag: 'aa', label: 'Afar' },
+  { tag: 'af', label: 'Afrikaans' },
+  { tag: 'ak', label: 'Akan (ak)' },
+  { tag: 'tw', label: 'Akan (tw)' },
+  { tag: 'an', label: 'Aragonese' },
+  { tag: 'av', label: 'Avaric' },
+  { tag: 'ae', label: 'Avestan' },
+  { tag: 'ay', label: 'Aymara' },
+  { tag: 'az', label: 'Azərbaycan' },
+  { tag: 'bm', label: 'Bamanakan' },
+  { tag: 'su', label: 'Basa Sunda' },
+  { tag: 'bh', label: 'Bhojpuri' },
+  { tag: 'bi', label: 'Bislama' },
+  { tag: 'bs', label: 'Bosanski' },
+  { tag: 'br', label: 'Brezhoneg' },
+  { tag: 'ca', label: 'Català' },
+  { tag: 'cs', label: 'Čeština' },
+  { tag: 'ch', label: 'Chamorro' },
+  { tag: 'sn', label: 'ChiShona' },
+  { tag: 'cu', label: 'Church Slavic' },
+  { tag: 'co', label: 'Corsican' },
+  { tag: 'cr', label: 'Cree' },
+  { tag: 'cy', label: 'Cymraeg' },
+  { tag: 'da', label: 'Dansk' },
+  { tag: 'se', label: 'Davvisámegiella' },
+  { tag: 'de', label: 'Deutsch' },
+  { tag: 'dv', label: 'Divehi' },
+  { tag: 'yo', label: 'Èdè Yorùbá' },
+  { tag: 'et', label: 'Eesti' },
+  { tag: 'en', label: 'English' },
+  { tag: 'es', label: 'Español' },
+  { tag: 'eo', label: 'Esperanto' },
+  { tag: 'eu', label: 'Euskara' },
+  { tag: 'ee', label: 'Eʋegbe' },
+  { tag: 'fj', label: 'Fijian' },
+  { tag: 'tl', label: 'Filipino' },
+  { tag: 'fo', label: 'Føroyskt' },
+  { tag: 'fr', label: 'Français' },
+  { tag: 'fy', label: 'Frysk' },
+  { tag: 'ga', label: 'Gaeilge' },
+  { tag: 'gv', label: 'Gaelg' },
+  { tag: 'gd', label: 'Gàidhlig' },
+  { tag: 'gl', label: 'Galego' },
+  { tag: 'ki', label: 'Gikuyu' },
+  { tag: 'gn', label: 'Guarani' },
+  { tag: 'ht', label: 'Haitian Creole' },
+  { tag: 'ha', label: 'Hausa' },
+  { tag: 'hz', label: 'Herero' },
+  { tag: 'ho', label: 'Hiri Motu' },
+  { tag: 'hr', label: 'Hrvatski' },
+  { tag: 'io', label: 'Ido' },
+  { tag: 'ig', label: 'Igbo' },
+  { tag: 'rw', label: 'Ikinyarwanda' },
+  { tag: 'rn', label: 'Ikirundi' },
+  { tag: 'id', label: 'Indonesia' },
+  { tag: 'ia', label: 'Interlingua' },
+  { tag: 'ie', label: 'Interlingue' },
+  { tag: 'iu', label: 'Inuktitut' },
+  { tag: 'ik', label: 'Inupiaq' },
+  { tag: 'nd', label: 'IsiNdebele' },
+  { tag: 'xh', label: 'IsiXhosa' },
+  { tag: 'zu', label: 'IsiZulu' },
+  { tag: 'is', label: 'Íslenska' },
+  { tag: 'it', label: 'Italiano' },
+  { tag: 'jv', label: 'Jawa' },
+  { tag: 'kl', label: 'Kalaallisut' },
+  { tag: 'kr', label: 'Kanuri' },
+  { tag: 'kw', label: 'Kernewek' },
+  { tag: 'sw', label: 'Kiswahili' },
+  { tag: 'kv', label: 'Komi' },
+  { tag: 'kg', label: 'Kongo' },
+  { tag: 'kj', label: 'Kuanyama' },
+  { tag: 'ku', label: 'Kurdî (kurmancî)' },
+  { tag: 'la', label: 'Latin' },
+  { tag: 'lv', label: 'Latviešu' },
+  { tag: 'to', label: 'Lea fakatonga' },
+  { tag: 'lb', label: 'Lëtzebuergesch' },
+  { tag: 'lt', label: 'Lietuvių' },
+  { tag: 'li', label: 'Limburgish' },
+  { tag: 'ln', label: 'Lingála' },
+  { tag: 'lg', label: 'Luganda' },
+  { tag: 'hu', label: 'Magyar' },
+  { tag: 'mg', label: 'Malagasy' },
+  { tag: 'mt', label: 'Malti' },
+  { tag: 'mi', label: 'Māori' },
+  { tag: 'mh', label: 'Marshallese' },
+  { tag: 'ms', label: 'Melayu' },
+  { tag: 'na', label: 'Nauru' },
+  { tag: 'nv', label: 'Navajo' },
+  { tag: 'ng', label: 'Ndonga' },
+  { tag: 'nl', label: 'Nederlands' },
+  { tag: 'no', label: 'Norsk' },
+  { tag: 'nb', label: 'Norsk bokmål' },
+  { tag: 'nn', label: 'Norsk nynorsk' },
+  { tag: 'ny', label: 'Nyanja' },
+  { tag: 'uz', label: 'O‘zbek' },
+  { tag: 'oc', label: 'Occitan' },
+  { tag: 'oj', label: 'Ojibwa' },
+  { tag: 'om', label: 'Oromoo' },
+  { tag: 'pi', label: 'Pali' },
+  { tag: 'pl', label: 'Polski' },
+  { tag: 'pt', label: 'Português' },
+  { tag: 'ff', label: 'Pulaar' },
+  { tag: 'ro', label: 'Română' },
+  { tag: 'rm', label: 'Rumantsch' },
+  { tag: 'qu', label: 'Runasimi' },
+  { tag: 'sm', label: 'Samoan' },
+  { tag: 'sg', label: 'Sängö' },
+  { tag: 'sc', label: 'Sardu' },
+  { tag: 'st', label: 'Sesotho' },
+  { tag: 'tn', label: 'Setswana' },
+  { tag: 'sq', label: 'Shqip' },
+  { tag: 'sk', label: 'Slovenčina' },
+  { tag: 'sl', label: 'Slovenščina' },
+  { tag: 'so', label: 'Soomaali' },
+  { tag: 'nr', label: 'South Ndebele' },
+  { tag: 'fi', label: 'Suomi' },
+  { tag: 'sv', label: 'Svenska' },
+  { tag: 'ss', label: 'Swati' },
+  { tag: 'ty', label: 'Tahitian' },
+  { tag: 'vi', label: 'Tiếng Việt' },
+  { tag: 'lu', label: 'Tshiluba' },
+  { tag: 'ts', label: 'Tsonga' },
+  { tag: 'tr', label: 'Türkçe' },
+  { tag: 'tk', label: 'Türkmen dili' },
+  { tag: 'za', label: 'Vahcuengh' },
+  { tag: 've', label: 'Venda' },
+  { tag: 'vo', label: 'Volapük' },
+  { tag: 'wa', label: 'Walloon' },
+  { tag: 'wo', label: 'Wolof' },
+  { tag: 'el', label: 'Ελληνικά' },
+  { tag: 'ba', label: 'Башҡорт' },
+  { tag: 'be', label: 'Беларуская' },
+  { tag: 'bg', label: 'Български' },
+  { tag: 'os', label: 'Ирон' },
+  { tag: 'ky', label: 'Кыргызча' },
+  { tag: 'kk', label: 'Қазақ тілі' },
+  { tag: 'mk', label: 'Македонски' },
+  { tag: 'mn', label: 'Монгол' },
+  { tag: 'ce', label: 'Нохчийн' },
+  { tag: 'ru', label: 'Русский' },
+  { tag: 'sr', label: 'Српски' },
+  { tag: 'tt', label: 'Татар' },
+  { tag: 'tg', label: 'Тоҷикӣ' },
+  { tag: 'uk', label: 'Українська' },
+  { tag: 'cv', label: 'Чӑваш чӗлхи' },
+  { tag: 'ka', label: 'ქართული' },
+  { tag: 'hy', label: 'Հայերեն' },
+  { tag: 'yi', label: 'ייִדיש' },
+  { tag: 'he', label: 'עברית' },
+  { tag: 'ug', label: 'ئۇيغۇرچە' },
+  { tag: 'ur', label: 'اردو' },
+  { tag: 'ar', label: 'العربية' },
+  { tag: 'ps', label: 'پښتو' },
+  { tag: 'sd', label: 'سنڌي' },
+  { tag: 'fa', label: 'فارسی' },
+  { tag: 'ks', label: 'کٲشُر' },
+  { tag: 'ti', label: 'ትግርኛ' },
+  { tag: 'am', label: 'አማርኛ' },
+  { tag: 'ne', label: 'नेपाली' },
+  { tag: 'mr', label: 'मराठी' },
+  { tag: 'sa', label: 'संस्कृत भाषा' },
+  { tag: 'hi', label: 'हिन्दी' },
+  { tag: 'as', label: 'অসমীয়া' },
+  { tag: 'bn', label: 'বাংলা' },
+  { tag: 'pa', label: 'ਪੰਜਾਬੀ' },
+  { tag: 'gu', label: 'ગુજરાતી' },
+  { tag: 'or', label: 'ଓଡ଼ିଆ' },
+  { tag: 'ta', label: 'தமிழ்' },
+  { tag: 'te', label: 'తెలుగు' },
+  { tag: 'kn', label: 'ಕನ್ನಡ' },
+  { tag: 'ml', label: 'മലയാളം' },
+  { tag: 'si', label: 'සිංහල' },
+  { tag: 'th', label: 'ไทย' },
+  { tag: 'lo', label: 'ລາວ' },
+  { tag: 'bo', label: 'བོད་སྐད་' },
+  { tag: 'dz', label: 'རྫོང་ཁ' },
+  { tag: 'my', label: 'မြန်မာ' },
+  { tag: 'km', label: 'ខ្មែរ' },
+  { tag: 'ko', label: '한국어' },
+  { tag: 'ii', label: 'ꆈꌠꉙ' },
+  { tag: 'zh', label: '中文' },
+  { tag: 'ja', label: '日本語' },
 ];
-
-/**
- * The picker entries, named in `displayLocale` and sorted for that same language, so the reader
- * scans one alphabet instead of a mix of scripts.
- */
-export function analysisLanguages(displayLocale: string): AnalysisLanguage[] {
-  const names = new Intl.DisplayNames([displayLocale], { type: 'language' });
-  const entries = ANALYSIS_LANGUAGE_TAGS.map((tag) => ({
-    tag,
-    label: capitalize(names.of(tag) ?? tag, displayLocale),
-  }));
-  const collator = new Intl.Collator(displayLocale);
-  return disambiguate(entries).sort((a, b) => collator.compare(a.label, b.label));
-}
-
-// ICU names some distinct languages alike, "ak" and "tw" both being Akan. Two identical rows in a
-// picker are two rows nobody can choose between, so the tag settles it.
-function disambiguate(entries: readonly AnalysisLanguage[]): AnalysisLanguage[] {
-  const counts = new Map<string, number>();
-  for (const { label } of entries) counts.set(label, (counts.get(label) ?? 0) + 1);
-  return entries.map((entry) =>
-    (counts.get(entry.label) ?? 0) > 1 ? { ...entry, label: `${entry.label} (${entry.tag})` } : entry,
-  );
-}
-
-// Several languages name themselves in lower case, French among them, which reads as a typo in a
-// list. Scripts without letter case are unaffected.
-function capitalize(label: string, locale: string): string {
-  return label === '' ? label : label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
-}

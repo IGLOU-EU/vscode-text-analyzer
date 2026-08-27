@@ -7,7 +7,7 @@ import { rankWords } from './core/word-frequency';
 import { tokenizeWords } from './core/words';
 import { stripFrontMatter } from './core/front-matter';
 import { hasStopwordList } from './core/stopwords';
-import { analysisLanguages } from './core/languages';
+import { ANALYSIS_LANGUAGES } from './core/languages';
 import { readConfig, onConfigChange, type TextAnalyzerConfig } from './adapters/config';
 import { createStatusView } from './adapters/status-bar';
 import { createHighlightView } from './adapters/highlight';
@@ -111,7 +111,7 @@ export function activate(context: vscode.ExtensionContext): void {
       highlighted,
       fontSizePx: config.fontSizePx,
       locale: config.locale,
-      languages: analysisLanguages(vscode.env.language),
+      languages: ANALYSIS_LANGUAGES,
       localeOverride,
       defaultLocale: config.defaultLocale,
       strings: panelStrings(),
@@ -206,7 +206,7 @@ function emptyPayload(
     highlighted: null,
     fontSizePx: config.fontSizePx,
     locale: config.locale,
-    languages: analysisLanguages(vscode.env.language),
+    languages: ANALYSIS_LANGUAGES,
     localeOverride,
     defaultLocale: config.defaultLocale,
     strings: panelStrings(),
