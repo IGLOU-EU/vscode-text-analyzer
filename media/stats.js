@@ -31,12 +31,35 @@
     document.body.style.fontSize = fontSizePx > 0 ? `${fontSizePx}px` : '';
 
     const s = payload.strings;
+    // The toolbar is drawn in every state: the language picker and the settings shortcut stay
+    // reachable even when there is nothing to count.
+    const toolbar = `
+      <div class="ta-toolbar">
+        <label class="ta-visually-hidden" for="ta-language">${esc(s.language)}</label>
+        <select id="ta-language" class="ta-select" title="${esc(s.language)}">
+          <option value=""${payload.localeOverride ? '' : ' selected'}>${esc(s.languageFromSetting)}</option>
+          ${(payload.languages || [])
+            .map(
+              (/** @type {{tag: string, label: string}} */ language) =>
+                `<option value="${esc(language.tag)}"${
+                  language.tag === payload.localeOverride ? ' selected' : ''
+                }>${esc(language.label)}</option>`,
+            )
+            .join('')}
+        </select>
+        <button type="button" id="ta-settings" class="ta-icon-button" title="${esc(s.openSettings)}">
+          <i class="codicon codicon-settings-gear" aria-hidden="true"></i>
+          <span class="ta-visually-hidden">${esc(s.openSettings)}</span>
+        </button>
+      </div>`;
+
     if (!payload.stats) {
       // The pilcrow is decoration, hidden from screen readers so only the sentence is announced.
-      app.innerHTML = `<div class="ta-empty">
+      app.innerHTML = `${toolbar}<div class="ta-empty">
         <p class="ta-empty-glyph" aria-hidden="true">&para;</p>
         <p class="ta-empty-text">${esc(s.noEditor)}</p>
       </div>`;
+      bind();
       return;
     }
 
@@ -56,6 +79,7 @@
         : fill(s.distinctWords, { total: number.format(payload.distinctWords) });
 
     app.innerHTML = `
+      ${toolbar}
       <section class="ta-summary">
         <h2 class="ta-scope${payload.isSelection ? ' ta-scope--selection' : ''}">
           <span class="ta-scope-label">${esc(payload.isSelection ? s.selection : s.document)}</span>
@@ -108,6 +132,16 @@
 
   // Listeners are re-attached after every render: the markup they hang on was just replaced.
   function bind() {
+    const settings = document.getElementById('ta-settings');
+    if (settings) {
+      settings.addEventListener('click', () => vscode.postMessage({ type: 'openSettings' }));
+    }
+    const language = /** @type {HTMLSelectElement|null} */ (document.getElementById('ta-language'));
+    if (language) {
+      language.addEventListener('change', () => {
+        vscode.postMessage({ type: 'setLocale', tag: language.value });
+      });
+    }
     const toggle = /** @type {HTMLInputElement|null} */ (document.getElementById('ta-hide-stopwords'));
     if (toggle) {
       toggle.addEventListener('change', () => {

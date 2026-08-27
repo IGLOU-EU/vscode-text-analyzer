@@ -7,6 +7,7 @@ import { rankWords } from './core/word-frequency';
 import { tokenizeWords } from './core/words';
 import { stripFrontMatter } from './core/front-matter';
 import { hasStopwordList } from './core/stopwords';
+import { ANALYSIS_LANGUAGES } from './core/languages';
 import { readConfig, onConfigChange, type TextAnalyzerConfig } from './adapters/config';
 import { createStatusView } from './adapters/status-bar';
 import { createHighlightView } from './adapters/highlight';
@@ -19,6 +20,8 @@ const DEBOUNCE_MS = 300;
 const MAX_LISTED_WORDS = 500;
 
 const HIDE_STOPWORDS_KEY = 'textAnalyzer.hideStopwords';
+// Per workspace, not global: the language you write in belongs to the folder you write it in.
+const LOCALE_OVERRIDE_KEY = 'textAnalyzer.localeOverride';
 
 /** A piece of text to analyse, and where it starts in the document. */
 interface Segment {
@@ -36,6 +39,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const highlight = createHighlightView();
 
   let hideStopwords = context.globalState.get<boolean>(HIDE_STOPWORDS_KEY, false);
+  let localeOverride = context.workspaceState.get<string>(LOCALE_OVERRIDE_KEY, '');
   let highlighted: string | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -50,6 +54,13 @@ export function activate(context: vscode.ExtensionContext): void {
       void context.globalState.update(HIDE_STOPWORDS_KEY, value);
       update();
     },
+    setLocaleOverride(tag) {
+      localeOverride = tag;
+      void context.workspaceState.update(LOCALE_OVERRIDE_KEY, tag);
+      // The word list is keyed on the old language's normalisation, so it no longer matches.
+      highlighted = null;
+      update();
+    },
     requestRefresh: () => update(),
   };
 
@@ -57,12 +68,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
   function update(): void {
     const editor = vscode.window.activeTextEditor;
-    const config = readConfig(editor?.document.uri);
+    const config = readConfig(editor?.document.uri, localeOverride);
 
     if (editor === undefined) {
       status.hide();
       highlight.clear();
-      provider.post(emptyPayload(config, hideStopwords));
+      provider.post(emptyPayload(config, hideStopwords, localeOverride));
       return;
     }
 
@@ -100,6 +111,8 @@ export function activate(context: vscode.ExtensionContext): void {
       highlighted,
       fontSizePx: config.fontSizePx,
       locale: config.locale,
+      languages: ANALYSIS_LANGUAGES,
+      localeOverride,
       strings: panelStrings(),
     });
   }
@@ -177,7 +190,11 @@ function scopeOf(editor: vscode.TextEditor, config: TextAnalyzerConfig): Scope {
   return { segments: [{ text: body, offset }], isSelection: false };
 }
 
-function emptyPayload(config: TextAnalyzerConfig, hideStopwords: boolean): StatsPayload {
+function emptyPayload(
+  config: TextAnalyzerConfig,
+  hideStopwords: boolean,
+  localeOverride: string,
+): StatsPayload {
   return {
     stats: null,
     words: [],
@@ -188,6 +205,8 @@ function emptyPayload(config: TextAnalyzerConfig, hideStopwords: boolean): Stats
     highlighted: null,
     fontSizePx: config.fontSizePx,
     locale: config.locale,
+    languages: ANALYSIS_LANGUAGES,
+    localeOverride,
     strings: panelStrings(),
   };
 }
@@ -211,5 +230,8 @@ function panelStrings(): Record<string, string> {
     noEditor: vscode.l10n.t('Open a text file to see its statistics'),
     clickToHighlight: vscode.l10n.t('Highlight every occurrence'),
     clearHighlight: vscode.l10n.t('Clear the highlight'),
+    openSettings: vscode.l10n.t('Open settings'),
+    language: vscode.l10n.t('Analysis language'),
+    languageFromSetting: vscode.l10n.t('From the setting'),
   };
 }

@@ -7,7 +7,8 @@
   "view.container.title": "Text Analyzer",
   "view.stats.name": "Statistiques",
   "config.title": "Text Analyzer",
-  "config.locale.desc": "Langue dans laquelle le texte est analysé, sous forme d'étiquette BCP 47 (`fr`, `en-GB`). Elle détermine où les mots et les phrases sont découpés, et quelle liste de mots grammaticaux sert au filtre du panneau. Vide, la langue de l'éditeur est utilisée.",
+  "config.locale.auto": "Suivre la langue de l'éditeur",
+  "config.locale.desc": "Langue dans laquelle le texte est analysé. Elle détermine où les mots et les phrases sont découpés, et quelle liste de mots grammaticaux sert au filtre du panneau. Le sélecteur en haut du panneau de statistiques surcharge ce réglage pour l'espace de travail courant, c'est le moyen rapide de changer de langue en cours d'écriture. Toute autre étiquette BCP 47 saisie directement dans `settings.json` fonctionne également, la liste n'est que ce que proposent les sélecteurs.",
   "config.statusBarLanguages.desc": "Identifiants de langage analysés en continu, avec leur nombre de mots dans la barre d'état. Les autres fichiers ne sont analysés que lorsque le panneau de statistiques est ouvert.",
   "config.skipFrontMatter.desc": "Ignorer l'en-tête de métadonnées d'un billet de blog (`---` YAML ou `+++` TOML) au lieu de le compter comme de la prose. Une sélection est toujours comptée telle qu'elle est sélectionnée, en-tête compris.",
   "config.fontSize.desc": "Taille de police de base du panneau de statistiques, en pixels, dont dérive le reste de son texte. `0` suit la taille de police de l'éditeur."

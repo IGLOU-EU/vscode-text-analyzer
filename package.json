@@ -83,6 +83,26 @@
       "properties": {
         "textAnalyzer.locale": {
           "type": "string",
+          "enum": [
+            "",
+            "de",
+            "en",
+            "es",
+            "fr",
+            "it",
+            "nl",
+            "pt"
+          ],
+          "enumItemLabels": [
+            "%config.locale.auto%",
+            "Deutsch",
+            "English",
+            "Español",
+            "Français",
+            "Italiano",
+            "Nederlands",
+            "Português"
+          ],
           "default": "",
           "scope": "resource",
           "order": 1,

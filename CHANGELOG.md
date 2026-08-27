@@ -22,6 +22,8 @@ Markdown syntax itself is still counted as prose.
 - Word and sentence segmentation through `Intl.Segmenter`, with
   hyphenated compounds kept whole and French elisions folded onto the
   word they lean on.
-- Settings: `locale`, `statusBarLanguages`, `skipFrontMatter`,
-  `fontSize`.
+- Panel toolbar: a language picker that overrides the analysis language
+  for the current workspace, and a shortcut to the settings.
+- Settings: `locale` (a picker over seven languages), `statusBarLanguages`,
+  `skipFrontMatter`, `fontSize`.
 - French localisation of the interface and the settings.

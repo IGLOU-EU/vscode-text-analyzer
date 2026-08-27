@@ -44,6 +44,9 @@ text, so you can go and fix them.
   what makes your own repetitions visible.
 - Selecting text switches every count to the selection, labelled as
   such.
+- A language picker at the top of the panel switches the analysis
+  language for the current workspace, without a trip through the
+  settings, and a shortcut next to it opens them when you do need them.
 - Blog front matter is skipped, so a post's metadata never inflates its
   word count.
 
@@ -90,7 +93,7 @@ the settings.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `locale` | (editor language) | Language the text is analysed in, as a BCP 47 tag (`fr`, `en-GB`). It decides where words and sentences are cut, and which grammatical-word list the panel filter uses |
+| `locale` | (editor language) | Language the text is analysed in. It decides where words and sentences are cut, and which grammatical-word list the panel filter uses. The panel's picker overrides it for the current workspace. Any other BCP 47 tag written straight into `settings.json` works too, the list is only what the pickers offer |
 | `statusBarLanguages` | markdown, plaintext | Language identifiers analysed continuously, with their word count in the status bar. Any other file is analysed only while the panel is open, so counting never costs anything where you are not writing |
 | `skipFrontMatter` | on | Skip the metadata header of a blog post instead of counting it as prose |
 | `fontSize` | 13 px | Base font size of the panel, which the rest of its text scales from. `0` follows the editor font size |

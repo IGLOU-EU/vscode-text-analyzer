@@ -25,6 +25,73 @@ body {
   overflow-x: hidden;
 }
 
+/* Toolbar: the analysis language and the settings shortcut, pushed right the way an editor view
+   places its own actions. It sits above everything and is drawn in every state. */
+.ta-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ta-select {
+  max-width: 60%; /* a long endonym must not push the settings button out of a 250px panel */
+  padding: 2px 4px;
+  border: 1px solid var(--vscode-dropdown-border, var(--vscode-panel-border, transparent));
+  border-radius: 4px;
+  background: var(--vscode-dropdown-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+  font-family: inherit;
+  font-size: var(--ta-fs-small);
+  cursor: pointer;
+}
+
+/* The hover target is in em so it never crops the glyph at large accessibility font sizes. */
+.ta-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  font-size: 1em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ta-icon-button:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+}
+
+.ta-select:focus-visible,
+.ta-icon-button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+/* Codicon glyphs scale with the panel font instead of codicon.css's fixed 16px, for accessibility. */
+.ta-icon-button .codicon {
+  font-size: 1.15em;
+}
+
+/* Reachable by a screen reader, absent from the layout. */
+.ta-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Summary card: every number lives in one glanceable surface. */
 .ta-summary {
   padding: 12px;

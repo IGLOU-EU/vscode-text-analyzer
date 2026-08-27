@@ -13,11 +13,14 @@ export interface TextAnalyzerConfig {
 /**
  * Read the settings for a document. The scope matters: `locale` and `skipFrontMatter` are
  * per-resource, so a blog folder can differ from a novel folder in the same window.
+ *
+ * `localeOverride` is the panel picker's answer. It wins over the setting so switching the
+ * analysis language mid-session costs one click instead of a trip through the settings.
  */
-export function readConfig(scope?: vscode.Uri): TextAnalyzerConfig {
+export function readConfig(scope?: vscode.Uri, localeOverride = ''): TextAnalyzerConfig {
   const c = vscode.workspace.getConfiguration('textAnalyzer', scope);
   return {
-    locale: resolveLocale(c.get<string>('locale', ''), vscode.env.language),
+    locale: resolveLocale(localeOverride || c.get<string>('locale', ''), vscode.env.language),
     statusBarLanguages: c.get<string[]>('statusBarLanguages', []),
     skipFrontMatter: c.get<boolean>('skipFrontMatter', true),
     fontSizePx: c.get<number>('fontSize', 13),

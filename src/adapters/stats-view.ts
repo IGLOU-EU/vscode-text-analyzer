@@ -4,6 +4,7 @@
 import * as vscode from 'vscode';
 import type { TextStats } from '../core/text-stats';
 import type { WordCount } from '../core/word-frequency';
+import type { AnalysisLanguage } from '../core/languages';
 
 /** Everything the panel draws. Built by the host, consumed as-is by the webview. */
 export interface StatsPayload {
@@ -17,6 +18,8 @@ export interface StatsPayload {
   highlighted: string | null;
   fontSizePx: number;
   locale: string; // drives number formatting inside the webview
+  languages: readonly AnalysisLanguage[]; // what the picker offers
+  localeOverride: string; // picker selection, empty means "follow the setting"
   strings: Record<string, string>;
 }
 
@@ -25,14 +28,17 @@ export interface StatsViewHost {
   /** Highlight every occurrence of a word, or clear the highlight when given null. */
   pickWord(word: string | null): void;
   setHideStopwords(value: boolean): void;
+  /** Override the analysis language, or fall back to the setting when given an empty tag. */
+  setLocaleOverride(tag: string): void;
   /** The panel became visible or reloaded and has nothing to draw: analyse and post. */
   requestRefresh(): void;
 }
 
 type InboundMessage =
-  | { type: 'ready' }
+  | { type: 'ready' | 'openSettings' }
   | { type: 'pickWord'; word: string | null }
-  | { type: 'setHideStopwords'; value: boolean };
+  | { type: 'setHideStopwords'; value: boolean }
+  | { type: 'setLocale'; tag: string };
 
 export class StatsViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = 'textAnalyzer.statsView'; // must match contributes.views id
@@ -65,6 +71,14 @@ export class StatsViewProvider implements vscode.WebviewViewProvider {
       }
       if (msg.type === 'setHideStopwords') {
         this.host.setHideStopwords(msg.value);
+        return;
+      }
+      if (msg.type === 'setLocale') {
+        this.host.setLocaleOverride(msg.tag);
+        return;
+      }
+      if (msg.type === 'openSettings') {
+        void vscode.commands.executeCommand('workbench.action.openSettings', 'textAnalyzer');
       }
     });
     view.onDidChangeVisibility(() => {
@@ -90,11 +104,14 @@ export class StatsViewProvider implements vscode.WebviewViewProvider {
     // window reload, serving an old build. The nonce is fresh on every html build.
     const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(media, 'stats.js')).with({ query: `v=${nonce}` });
     const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(media, 'stats.css')).with({ query: `v=${nonce}` });
+    // Codicon font (vendored from @vscode/codicons) so the toolbar icon is the editor's own.
+    const codiconUri = webview.asWebviewUri(vscode.Uri.joinPath(media, 'codicon.css'));
     const csp = [
       `default-src 'none'`,
       `img-src ${webview.cspSource}`,
       `style-src ${webview.cspSource}`,
       `script-src 'nonce-${nonce}'`,
+      `font-src ${webview.cspSource}`,
     ].join('; ');
     return `<!DOCTYPE html>
 <html lang="en">
@@ -102,6 +119,7 @@ export class StatsViewProvider implements vscode.WebviewViewProvider {
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="${codiconUri}" rel="stylesheet" />
   <link href="${styleUri}" rel="stylesheet" />
   <title>${vscode.l10n.t('Statistics')}</title>
 </head>
