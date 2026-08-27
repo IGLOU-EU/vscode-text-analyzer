@@ -19,7 +19,8 @@ export interface StatsPayload {
   fontSizePx: number;
   locale: string; // drives number formatting inside the webview
   languages: readonly AnalysisLanguage[]; // what the picker offers
-  localeOverride: string; // picker selection, empty means "follow the setting"
+  localeOverride: string; // picker selection, empty means "use the default"
+  defaultLocale: string; // named in the picker's default entry, so it is never a blind choice
   strings: Record<string, string>;
 }
 

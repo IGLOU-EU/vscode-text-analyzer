@@ -16,7 +16,7 @@ Markdown syntax itself is still counted as prose.
 - Statistics panel in the activity bar: characters, characters without
   spaces, words, sentences, paragraphs, and the word-frequency list.
 - Clicking a word in the list highlights every occurrence in the
-  editor; clicking it again clears the highlight.
+  editor. Clicking it again clears the highlight.
 - Toggle to hide grammatical words, with a French and an English list.
 - Blog front matter (`---` YAML, `+++` TOML) skipped from the counts.
 - Word and sentence segmentation through `Intl.Segmenter`, with
@@ -24,6 +24,6 @@ Markdown syntax itself is still counted as prose.
   word they lean on.
 - Panel toolbar: a language picker that overrides the analysis language
   for the current workspace, and a shortcut to the settings.
-- Settings: `locale` (a picker over seven languages), `statusBarLanguages`,
-  `skipFrontMatter`, `fontSize`.
+- Settings: `locale` (a picker over every ISO 639-1 language),
+  `statusBarLanguages`, `skipFrontMatter`, `fontSize`.
 - French localisation of the interface and the settings.

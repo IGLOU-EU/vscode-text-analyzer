@@ -47,6 +47,7 @@ text, so you can go and fix them.
 - A language picker at the top of the panel switches the analysis
   language for the current workspace, without a trip through the
   settings, and a shortcut next to it opens them when you do need them.
+  Every ISO 639-1 language is listed, named in your interface language.
 - Blog front matter is skipped, so a post's metadata never inflates its
   word count.
 
@@ -78,8 +79,8 @@ emoji counts once.
 URLs and code blocks are all prose to the counter. Only the front
 matter is skipped.
 
-**The frequency list** is capped at the 500 most used words; the panel
-says so when there are more. Words used once say nothing about
+**The frequency list** is capped at the 500 most used words, and the
+panel says so when there are more. Words used once say nothing about
 repetition, which is what the list is for.
 
 **Front matter** is the `---` (YAML) or `+++` (TOML) block at the very
@@ -93,7 +94,7 @@ the settings.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `locale` | (editor language) | Language the text is analysed in. It decides where words and sentences are cut, and which grammatical-word list the panel filter uses. The panel's picker overrides it for the current workspace. Any other BCP 47 tag written straight into `settings.json` works too, the list is only what the pickers offer |
+| `locale` | (editor language) | Language the text is analysed in. It decides where words and sentences are cut, and which grammatical-word list the panel filter uses. The picker lists every ISO 639-1 language, and the panel's copy of it overrides the setting for the current workspace. A tag outside the list, such as the regional `en-GB`, still works written straight into `settings.json` |
 | `statusBarLanguages` | markdown, plaintext | Language identifiers analysed continuously, with their word count in the status bar. Any other file is analysed only while the panel is open, so counting never costs anything where you are not writing |
 | `skipFrontMatter` | on | Skip the metadata header of a blog post instead of counting it as prose |
 | `fontSize` | 13 px | Base font size of the panel, which the rest of its text scales from. `0` follows the editor font size |

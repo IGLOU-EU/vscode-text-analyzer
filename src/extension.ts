@@ -7,7 +7,7 @@ import { rankWords } from './core/word-frequency';
 import { tokenizeWords } from './core/words';
 import { stripFrontMatter } from './core/front-matter';
 import { hasStopwordList } from './core/stopwords';
-import { ANALYSIS_LANGUAGES } from './core/languages';
+import { analysisLanguages } from './core/languages';
 import { readConfig, onConfigChange, type TextAnalyzerConfig } from './adapters/config';
 import { createStatusView } from './adapters/status-bar';
 import { createHighlightView } from './adapters/highlight';
@@ -111,8 +111,9 @@ export function activate(context: vscode.ExtensionContext): void {
       highlighted,
       fontSizePx: config.fontSizePx,
       locale: config.locale,
-      languages: ANALYSIS_LANGUAGES,
+      languages: analysisLanguages(vscode.env.language),
       localeOverride,
+      defaultLocale: config.defaultLocale,
       strings: panelStrings(),
     });
   }
@@ -205,8 +206,9 @@ function emptyPayload(
     highlighted: null,
     fontSizePx: config.fontSizePx,
     locale: config.locale,
-    languages: ANALYSIS_LANGUAGES,
+    languages: analysisLanguages(vscode.env.language),
     localeOverride,
+    defaultLocale: config.defaultLocale,
     strings: panelStrings(),
   };
 }
@@ -232,6 +234,6 @@ function panelStrings(): Record<string, string> {
     clearHighlight: vscode.l10n.t('Clear the highlight'),
     openSettings: vscode.l10n.t('Open settings'),
     language: vscode.l10n.t('Analysis language'),
-    languageFromSetting: vscode.l10n.t('From the setting'),
+    languageDefault: vscode.l10n.t('Default ({locale})'),
   };
 }

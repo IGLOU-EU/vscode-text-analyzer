@@ -37,7 +37,9 @@
       <div class="ta-toolbar">
         <label class="ta-visually-hidden" for="ta-language">${esc(s.language)}</label>
         <select id="ta-language" class="ta-select" title="${esc(s.language)}">
-          <option value=""${payload.localeOverride ? '' : ' selected'}>${esc(s.languageFromSetting)}</option>
+          <option value=""${payload.localeOverride ? '' : ' selected'}>${esc(
+            fill(s.languageDefault, { locale: String(payload.defaultLocale || '').toUpperCase() }),
+          )}</option>
           ${(payload.languages || [])
             .map(
               (/** @type {{tag: string, label: string}} */ language) =>

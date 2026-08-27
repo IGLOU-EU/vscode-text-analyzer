@@ -5,6 +5,7 @@ import { resolveLocale } from '../core/locale';
 
 export interface TextAnalyzerConfig {
   readonly locale: string; // resolved BCP-47 tag, never the raw override
+  readonly defaultLocale: string; // what the locale would be with no panel override
   readonly statusBarLanguages: readonly string[];
   readonly skipFrontMatter: boolean;
   readonly fontSizePx: number; // panel base font size. 0 = follow the editor font size
@@ -19,8 +20,11 @@ export interface TextAnalyzerConfig {
  */
 export function readConfig(scope?: vscode.Uri, localeOverride = ''): TextAnalyzerConfig {
   const c = vscode.workspace.getConfiguration('textAnalyzer', scope);
+  // Resolved without the override, so the panel can name the language it would fall back to.
+  const defaultLocale = resolveLocale(c.get<string>('locale', ''), vscode.env.language);
   return {
-    locale: resolveLocale(localeOverride || c.get<string>('locale', ''), vscode.env.language),
+    locale: localeOverride === '' ? defaultLocale : resolveLocale(localeOverride, defaultLocale),
+    defaultLocale,
     statusBarLanguages: c.get<string[]>('statusBarLanguages', []),
     skipFrontMatter: c.get<boolean>('skipFrontMatter', true),
     fontSizePx: c.get<number>('fontSize', 13),
