@@ -1,0 +1,148 @@
+# Text Analyzer
+
+*Cette page existe aussi [en anglais](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/blob/main/README.md).*
+
+Une extension VSCode/VSCodium qui compte et analyse la prose pendant
+que vous l'écrivez, pensée pour la fiction et les articles de blog
+plutôt que pour le code.
+
+## Capture
+
+![Le panneau de statistiques : un sélecteur de langue et un raccourci vers les réglages, une carte de synthèse portant le nombre de mots au-dessus des compteurs de caractères, de phrases et de paragraphes, puis la liste de fréquence des mots avec son filtre de mots grammaticaux](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/raw/main/media/screenshot.png)
+
+## Pourquoi
+
+Compter des mots paraît trivial jusqu'à ce qu'on écrive dans une autre
+langue que l'anglais. Où finit un mot, où finit une phrase, si `l'été`
+et `été` sont le même mot : rien de tout cela n'est universel, et un
+comptage fait en découpant sur les espaces se trompe sur tout. Cette
+extension interroge le segmenteur Unicode de la plateforme, pour que
+les chiffres tiennent dans la langue où vous écrivez vraiment.
+
+L'autre moitié, c'est la liste de fréquence des mots. Une répétition
+est invisible de l'intérieur d'un brouillon, et une liste triée par
+usage rend un tic de langage évident d'un coup d'œil. Cliquez un mot et
+toutes ses occurrences s'allument dans le texte, il n'y a plus qu'à
+aller les corriger.
+
+## Principes
+
+- **La langue est résolue, jamais devinée.** Elle vient de votre
+  réglage si vous en posez un, de la langue de l'éditeur sinon.
+  L'extension ne cherche pas à détecter la langue de votre prose pour
+  se tromper sur un paragraphe court.
+- **La linguistique appartient à la plateforme.** Les frontières de
+  mots et de phrases viennent d'`Intl.Segmenter`, les mêmes règles ICU
+  qu'utilise le reste de votre système. L'extension n'embarque aucune
+  dépendance.
+- **Rien ne quitte votre machine.** Le texte est lu, compté, oublié.
+  Aucun fichier écrit, aucun appel réseau.
+- **Elle constate, elle ne juge pas.** Pas de score de lisibilité, pas
+  de niveau scolaire, aucune suggestion de raccourcir vos phrases.
+
+## Fonctionnalités
+
+- Barre d'état (en bas à droite) : le nombre de mots du fichier
+  courant, ou de votre sélection. L'infobulle porte le détail complet.
+- Panneau de statistiques (barre d'activité) : caractères, caractères
+  sans espaces, mots, phrases et paragraphes, plus la liste de
+  fréquence des mots.
+- Cliquez un mot de la liste pour surligner toutes ses occurrences dans
+  l'éditeur. Cliquez-le de nouveau pour éteindre le surlignage.
+- Une case masque les mots grammaticaux (`le`, `de`, `and`, `the`),
+  c'est ce qui rend vos propres répétitions visibles.
+- Sélectionner du texte bascule tous les compteurs sur la sélection,
+  signalée comme telle.
+- Un sélecteur de langue en haut du panneau change la langue d'analyse
+  pour l'espace de travail courant, sans passer par les réglages, et un
+  raccourci juste à côté les ouvre quand vous en avez besoin. Toutes
+  les langues ISO 639-1 y figurent, chacune nommée dans sa propre
+  langue.
+- L'en-tête de métadonnées d'un billet de blog est ignoré, pour qu'il
+  ne gonfle jamais le nombre de mots.
+
+## Comment le comptage fonctionne
+
+Chaque définition ci-dessous a été une décision, et chacune se voit
+dans les chiffres, elles méritent donc d'être dites.
+
+**Les mots** viennent du segmenteur Unicode, avec deux écarts. Un
+composé à trait d'union compte pour un mot (`rendez-vous` en fait un,
+pas deux). Et en français, l'élision est repliée sur le mot qu'elle
+porte, si bien que `l'été` et `été` partagent une seule entrée dans la
+liste de fréquence, tandis qu'`aujourd'hui`, `quelqu'un` et
+`presqu'île` restent entiers. Les contractions anglaises ne sont jamais
+coupées.
+
+**Les phrases** se terminent sur `.`, `?` et `!`, selon ICU. Un retour
+à la ligne à l'intérieur d'un paragraphe ne termine pas une phrase, si
+bien qu'une prose coupée à 80 colonnes n'est pas comptée à raison d'une
+phrase par ligne. La limite connue, ce sont les abréviations :
+`M. Dupont` se lit comme une fin de phrase.
+
+**Les paragraphes** sont les blocs séparés par une ligne vide. Une
+ligne d'espaces vaut ligne vide. En Markdown, cela signifie qu'un
+titre, une liste ou une citation comptent chacun pour un paragraphe.
+
+**Les caractères** sont comptés en points de code, si bien qu'une
+lettre accentuée ou un emoji compte pour un.
+
+**Le Markdown est compté tel qu'écrit.** Les titres, les marqueurs
+d'emphase, les URL des liens et les blocs de code sont tous de la prose
+pour le compteur. Seul l'en-tête de métadonnées est ignoré.
+
+**La liste de fréquence** est plafonnée aux 500 mots les plus employés,
+et le panneau le dit quand il y en a davantage. Les mots vus une seule
+fois ne disent rien de la répétition, qui est la raison d'être de la
+liste.
+
+**L'en-tête de métadonnées** est le bloc `---` (YAML) ou `+++` (TOML)
+tout en haut d'un fichier. Un bloc jamais refermé est laissé tel quel,
+parce qu'un `---` seul sur la première ligne d'un fichier Markdown est
+une ligne horizontale. Une sélection est toujours comptée exactement
+telle qu'elle est sélectionnée, en-tête compris.
+
+**Les réglages.** Ils vivent tous sous le préfixe `textAnalyzer.`, et
+chacun peut être surchargé par projet depuis l'onglet **Espace de
+travail** des réglages.
+
+| Réglage | Défaut | Ce qu'il fait |
+|---|---|---|
+| `locale` | (langue de l'éditeur) | Langue dans laquelle le texte est analysé. Elle décide où les mots et les phrases sont coupés, et quelle liste de mots grammaticaux sert au filtre du panneau. Le sélecteur liste toutes les langues ISO 639-1, et sa copie dans le panneau surcharge le réglage pour l'espace de travail courant. Une étiquette hors liste, comme la variante régionale `en-GB`, fonctionne malgré tout si elle est écrite directement dans `settings.json` |
+| `statusBarLanguages` | markdown, plaintext | Identifiants de langage analysés en continu, avec leur nombre de mots dans la barre d'état. Les autres fichiers ne sont analysés que lorsque le panneau est ouvert, pour que le comptage ne coûte jamais rien là où vous n'écrivez pas |
+| `skipFrontMatter` | activé | Ignorer l'en-tête de métadonnées d'un billet de blog au lieu de le compter comme de la prose |
+| `fontSize` | 13 px | Taille de police de base du panneau, dont dérive le reste de son texte. `0` suit la taille de police de l'éditeur |
+
+Le filtre de mots grammaticaux est livré avec une liste française et
+une liste anglaise. Dans toute autre langue, la case le dit et ne
+filtre rien, plutôt que de filtrer de travers.
+
+## Compatibilité
+
+Fonctionne sur VSCode et VSCodium. Aucune dépendance propriétaire,
+aucun appel réseau, aucune dépendance d'exécution. Vise
+`engines.vscode >= 1.93`.
+
+## Développement
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions, en
+anglais comme le reste du dépôt. Les assistants IA doivent lire
+[AGENTS.md](AGENTS.md) en premier.
+
+```bash
+npm install
+npm run test:unit:watch   # boucle TDD sur le cœur pur
+npm run check-types       # tsc --noEmit
+npm run lint              # eslint
+npm run compile           # vérification des types puis bundle
+npm run test:integration  # tests de fumée dans un Extension Host
+```
+
+## Licence
+
+Domaine public via l'[Unlicense](LICENSE). Le choix est éthique, pas
+pratique : une partie de ce code a été produite avec des outils d'IA
+dont les corpus d'entraînement ont moissonné du travail humain non
+rémunéré. Verser le résultat au domaine public le rend aux communs où
+ces corpus ont puisé. Il est demandé aux contributeurs de faire la même
+dédicace, voir [PATENTS](PATENTS).

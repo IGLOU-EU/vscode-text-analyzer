@@ -24,5 +24,5 @@ CONTRIBUTING.md
 **/*.ts
 resources/icon.svg
 media/screenshot.png
-# Kept in the .vsix: dist/extension.js, media/stats.*, media/codicon.css, media/codicon.ttf, l10n/**, package.nls*.json, resources/icon.png, resources/text.svg, README.md, LICENSE, PATENTS, CHANGELOG.md
+# Kept in the .vsix: dist/extension.js, media/stats.*, media/codicon.css, media/codicon.ttf, l10n/**, package.nls*.json, resources/icon.png, resources/text.svg, README.md, README.fr.md, LICENSE, PATENTS, CHANGELOG.md
 # The README screenshot ships only in the git repo (referenced by absolute raw URL), not in the .vsix.

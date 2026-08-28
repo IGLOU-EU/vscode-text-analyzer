@@ -1,7 +1,13 @@
 # Text Analyzer
 
+*This page is also available [in French](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/blob/main/README.fr.md).*
+
 A VSCode/VSCodium extension that counts and analyses prose while you
 write it, built for fiction and blog articles rather than for code.
+
+## Screenshot
+
+![The statistics panel: a language picker and a settings shortcut, a summary card holding the word count above the character, sentence and paragraph counts, then the word-frequency list with its grammatical-word filter](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/raw/main/media/screenshot.png)
 
 ## Why
 
@@ -47,7 +53,7 @@ text, so you can go and fix them.
 - A language picker at the top of the panel switches the analysis
   language for the current workspace, without a trip through the
   settings, and a shortcut next to it opens them when you do need them.
-  Every ISO 639-1 language is listed, named in your interface language.
+  Every ISO 639-1 language is listed, each named in itself.
 - Blog front matter is skipped, so a post's metadata never inflates its
   word count.
 
