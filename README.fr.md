@@ -2,23 +2,31 @@
 
 *Cette page existe aussi [en anglais](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/blob/main/README.md).*
 
-Une extension VSCode/VSCodium qui compte et analyse le texte pendant
-que vous l'écrivez : caractères, mots, phrases et paragraphes, plus
-une liste de fréquence des mots qui rend vos répétitions visibles.
-Tout texte, dans la langue où vous l'écrivez.
-
-## Capture
+Une extension VSCode/VSCodium qui compte le texte pendant que vous
+l'écrivez, caractères, mots, phrases et paragraphes, et classe vos mots
+par fréquence. Tout texte, dans la langue où vous l'écrivez.
 
 ![Le panneau de statistiques : un sélecteur de langue et un raccourci vers les réglages, une carte de synthèse portant le nombre de mots au-dessus des compteurs de caractères, de phrases et de paragraphes, puis la liste de fréquence des mots avec son filtre de mots grammaticaux](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/raw/main/media/screenshot.png)
 
+## Installation
+
+Disponible sur [Open VSX](https://open-vsx.org/extension/iglou-eu/text-analyzer).
+Dans VSCodium, ouvrez la vue des extensions et cherchez
+`Text Analyzer`.
+
+VSCode ne lit pas Open VSX. Téléchargez le `.vsix` depuis cette page,
+puis lancez **Extensions : installer à partir d'un VSIX...** depuis la
+palette de commandes.
+
 ## Pourquoi
 
-Quiconque écrit a besoin de savoir s'il se répète. C'est de là que
-vient la fluidité d'une écriture, et c'est précisément ce qu'on ne
-voit pas de l'intérieur d'un brouillon. Cette extension trie vos mots
-par usage, et un tic de langage saute aux yeux. Cliquez un mot et
-toutes ses occurrences s'allument dans le texte, il n'y a plus qu'à
-aller les corriger.
+Personne ne voit ses propres répétitions de l'intérieur d'un brouillon.
+Un mot déjà employé quatre fois paraît tout à fait ordinaire à celui
+qui vient de l'écrire, et tombe comme un tic sur celui qui lit. Cette
+extension trie vos mots par usage, si bien que ce sur quoi votre œil
+glisse se retrouve en tête d'une liste. Cliquez un mot et toutes ses
+occurrences s'allument dans le texte, il n'y a plus qu'à aller les
+corriger.
 
 Les compteurs sont l'autre moitié : caractères, mots, phrases et
 paragraphes, tenus à jour pendant que vous écrivez, pour le fichier
@@ -38,10 +46,8 @@ entier ou pour une sélection.
 - Sélectionner du texte bascule tous les compteurs sur la sélection,
   signalée comme telle.
 - Un sélecteur de langue en haut du panneau change la langue d'analyse
-  pour l'espace de travail courant, sans passer par les réglages, et un
-  raccourci juste à côté les ouvre quand vous en avez besoin. Toutes
-  les langues ISO 639-1 y figurent, chacune nommée dans sa propre
-  langue.
+  pour l'espace de travail courant, et un raccourci juste à côté ouvre
+  les réglages quand vous en avez besoin.
 - L'en-tête de métadonnées en tête de fichier est ignoré, pour qu'il
   ne gonfle jamais le nombre de mots.
 
@@ -51,6 +57,23 @@ Le texte est lu, compté, oublié. Aucun fichier écrit, aucun appel
 réseau, rien ne quitte votre machine. Et l'extension constate sans
 juger : pas de score de lisibilité, pas de niveau scolaire, aucune
 suggestion de raccourcir vos phrases.
+
+## Réglages
+
+Les réglages vivent tous sous le préfixe `textAnalyzer.`, et chacun
+peut être surchargé par projet depuis l'onglet **Espace de travail**
+des réglages.
+
+| Réglage | Défaut | Ce qu'il fait |
+|---|---|---|
+| `locale` | (langue de l'éditeur) | Langue dans laquelle le texte est analysé. Elle décide où les mots et les phrases sont coupés, et quelle liste de mots grammaticaux sert au filtre du panneau. Le sélecteur liste toutes les langues ISO 639-1, chacune nommée dans sa propre langue, et sa copie dans le panneau surcharge le réglage pour l'espace de travail courant. Une étiquette hors liste, comme la variante régionale `en-GB`, fonctionne malgré tout si elle est écrite directement dans `settings.json` |
+| `statusBarLanguages` | markdown, plaintext | Identifiants de langage analysés en continu, avec leur nombre de mots dans la barre d'état. Les autres fichiers ne sont analysés que lorsque le panneau est ouvert, pour que le comptage ne coûte jamais rien là où vous n'écrivez pas |
+| `skipFrontMatter` | activé | Ignorer l'en-tête de métadonnées au lieu de le compter comme de la prose |
+| `fontSize` | 13 px | Taille de police de base du panneau, dont dérive le reste de son texte. `0` suit la taille de police de l'éditeur |
+
+Le filtre de mots grammaticaux est livré avec une liste française et
+une liste anglaise. Dans toute autre langue, la case le dit et ne
+filtre rien, plutôt que de filtrer de travers.
 
 ## Comment le comptage fonctionne
 
@@ -104,43 +127,17 @@ parce qu'un `---` seul sur la première ligne d'un fichier Markdown est
 une ligne horizontale. Une sélection est toujours comptée exactement
 telle qu'elle est sélectionnée, en-tête compris.
 
-## Réglages
-
-Les réglages vivent tous sous le préfixe `textAnalyzer.`, et chacun
-peut être surchargé par projet depuis l'onglet **Espace de travail**
-des réglages.
-
-| Réglage | Défaut | Ce qu'il fait |
-|---|---|---|
-| `locale` | (langue de l'éditeur) | Langue dans laquelle le texte est analysé. Elle décide où les mots et les phrases sont coupés, et quelle liste de mots grammaticaux sert au filtre du panneau. Le sélecteur liste toutes les langues ISO 639-1, et sa copie dans le panneau surcharge le réglage pour l'espace de travail courant. Une étiquette hors liste, comme la variante régionale `en-GB`, fonctionne malgré tout si elle est écrite directement dans `settings.json` |
-| `statusBarLanguages` | markdown, plaintext | Identifiants de langage analysés en continu, avec leur nombre de mots dans la barre d'état. Les autres fichiers ne sont analysés que lorsque le panneau est ouvert, pour que le comptage ne coûte jamais rien là où vous n'écrivez pas |
-| `skipFrontMatter` | activé | Ignorer l'en-tête de métadonnées au lieu de le compter comme de la prose |
-| `fontSize` | 13 px | Taille de police de base du panneau, dont dérive le reste de son texte. `0` suit la taille de police de l'éditeur |
-
-Le filtre de mots grammaticaux est livré avec une liste française et
-une liste anglaise. Dans toute autre langue, la case le dit et ne
-filtre rien, plutôt que de filtrer de travers.
-
 ## Compatibilité
 
-Fonctionne sur VSCode et VSCodium. Aucune dépendance propriétaire,
-aucun appel réseau, aucune dépendance d'exécution. Vise
-`engines.vscode >= 1.93`.
+Fonctionne aussi bien sur VSCode que sur VSCodium, sans aucune
+dépendance propriétaire. Vise `engines.vscode >= 1.93`.
 
 ## Développement
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions, en
-anglais comme le reste du dépôt. Les assistants IA doivent lire
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions,
+l'installation de l'environnement et les commandes de test, en anglais
+comme le reste du dépôt. Les assistants IA doivent lire
 [AGENTS.md](AGENTS.md) en premier.
-
-```bash
-npm install
-npm run test:unit:watch   # boucle TDD sur le cœur pur
-npm run check-types       # tsc --noEmit
-npm run lint              # eslint
-npm run compile           # vérification des types puis bundle
-npm run test:integration  # tests de fumée dans un Extension Host
-```
 
 ## Licence
 
