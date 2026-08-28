@@ -15,7 +15,7 @@ esbuild.js
 eslint.config.mjs
 tsconfig.json
 tsconfig.test.json
-vitest.config.ts
+vitest.config.mts
 coverage/**
 AGENTS.md
 CONTRIBUTING.md

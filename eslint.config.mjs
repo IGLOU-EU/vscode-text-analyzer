@@ -39,7 +39,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.mjs', 'vitest.config.ts', '.vscode-test.mjs'],
+    files: ['**/*.mjs', '**/*.mts', '.vscode-test.mjs'],
     languageOptions: {
       globals: { ...globals.node },
     },

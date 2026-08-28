@@ -15,7 +15,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      vscode: resolve(__dirname, 'test/mocks/vscode.ts'),
+      vscode: resolve(import.meta.dirname, 'test/mocks/vscode.ts'),
     },
   },
 });
