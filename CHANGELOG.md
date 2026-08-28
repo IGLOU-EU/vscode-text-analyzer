@@ -4,10 +4,10 @@ All notable changes to this project are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-08-28
+## [1.0.0] - 2026-08-28
 
-First release. Alpha: the counts and the word list are in place, the
-Markdown syntax itself is still counted as prose.
+First release. The counts, the word-frequency list and the panel are in
+place. Markdown syntax itself is counted as prose.
 
 ### Added
 

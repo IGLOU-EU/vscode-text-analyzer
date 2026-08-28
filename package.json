@@ -2,7 +2,7 @@
   "name": "text-analyzer",
   "displayName": "%ext.displayName%",
   "description": "%ext.description%",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "iglou-eu",
   "license": "Unlicense",
   "author": "Adrien Kara <contact-vsix@iglou.eu>",
