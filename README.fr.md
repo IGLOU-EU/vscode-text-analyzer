@@ -2,9 +2,10 @@
 
 *Cette page existe aussi [en anglais](https://gitlab.com/iglou.eu/vscode-text-analyzer/-/blob/main/README.md).*
 
-Une extension VSCode/VSCodium qui compte et analyse la prose pendant
-que vous l'écrivez, pensée pour la fiction et les articles de blog
-plutôt que pour le code.
+Une extension VSCode/VSCodium qui compte et analyse le texte pendant
+que vous l'écrivez : caractères, mots, phrases et paragraphes, plus
+une liste de fréquence des mots qui rend vos répétitions visibles.
+Tout texte, dans la langue où vous l'écrivez.
 
 ## Capture
 
@@ -12,33 +13,16 @@ plutôt que pour le code.
 
 ## Pourquoi
 
-Compter des mots paraît trivial jusqu'à ce qu'on écrive dans une autre
-langue que l'anglais. Où finit un mot, où finit une phrase, si `l'été`
-et `été` sont le même mot : rien de tout cela n'est universel, et un
-comptage fait en découpant sur les espaces se trompe sur tout. Cette
-extension interroge le segmenteur Unicode de la plateforme, pour que
-les chiffres tiennent dans la langue où vous écrivez vraiment.
-
-L'autre moitié, c'est la liste de fréquence des mots. Une répétition
-est invisible de l'intérieur d'un brouillon, et une liste triée par
-usage rend un tic de langage évident d'un coup d'œil. Cliquez un mot et
+Quiconque écrit a besoin de savoir s'il se répète. C'est de là que
+vient la fluidité d'une écriture, et c'est précisément ce qu'on ne
+voit pas de l'intérieur d'un brouillon. Cette extension trie vos mots
+par usage, et un tic de langage saute aux yeux. Cliquez un mot et
 toutes ses occurrences s'allument dans le texte, il n'y a plus qu'à
 aller les corriger.
 
-## Principes
-
-- **La langue est résolue, jamais devinée.** Elle vient de votre
-  réglage si vous en posez un, de la langue de l'éditeur sinon.
-  L'extension ne cherche pas à détecter la langue de votre prose pour
-  se tromper sur un paragraphe court.
-- **La linguistique appartient à la plateforme.** Les frontières de
-  mots et de phrases viennent d'`Intl.Segmenter`, les mêmes règles ICU
-  qu'utilise le reste de votre système. L'extension n'embarque aucune
-  dépendance.
-- **Rien ne quitte votre machine.** Le texte est lu, compté, oublié.
-  Aucun fichier écrit, aucun appel réseau.
-- **Elle constate, elle ne juge pas.** Pas de score de lisibilité, pas
-  de niveau scolaire, aucune suggestion de raccourcir vos phrases.
+Les compteurs sont l'autre moitié : caractères, mots, phrases et
+paragraphes, tenus à jour pendant que vous écrivez, pour le fichier
+entier ou pour une sélection.
 
 ## Fonctionnalités
 
@@ -58,13 +42,29 @@ aller les corriger.
   raccourci juste à côté les ouvre quand vous en avez besoin. Toutes
   les langues ISO 639-1 y figurent, chacune nommée dans sa propre
   langue.
-- L'en-tête de métadonnées d'un billet de blog est ignoré, pour qu'il
+- L'en-tête de métadonnées en tête de fichier est ignoré, pour qu'il
   ne gonfle jamais le nombre de mots.
+
+## Ce que l'extension ne fait pas
+
+Le texte est lu, compté, oublié. Aucun fichier écrit, aucun appel
+réseau, rien ne quitte votre machine. Et l'extension constate sans
+juger : pas de score de lisibilité, pas de niveau scolaire, aucune
+suggestion de raccourcir vos phrases.
 
 ## Comment le comptage fonctionne
 
-Chaque définition ci-dessous a été une décision, et chacune se voit
-dans les chiffres, elles méritent donc d'être dites.
+Les frontières de mots et de phrases viennent du segmenteur Unicode de
+la plateforme (`Intl.Segmenter`, les mêmes règles ICU qu'utilise le
+reste de votre système), pas d'un découpage sur les espaces. C'est ce
+qui garde les chiffres justes d'une langue à l'autre, là où un mot ou
+une phrase ne se termine pas partout de la même façon, et c'est
+pourquoi l'extension n'embarque aucune dépendance. La langue d'analyse
+n'est jamais devinée d'après le texte : elle vient de votre réglage si
+vous en posez un, de la langue de l'éditeur sinon.
+
+Pour le reste, chaque définition ci-dessous a été une décision, et
+chacune se voit dans les chiffres, elles méritent donc d'être dites.
 
 **Les mots** viennent du segmenteur Unicode, avec deux écarts. Un
 composé à trait d'union compte pour un mot (`rendez-vous` en fait un,
@@ -85,7 +85,9 @@ ligne d'espaces vaut ligne vide. En Markdown, cela signifie qu'un
 titre, une liste ou une citation comptent chacun pour un paragraphe.
 
 **Les caractères** sont comptés en points de code, si bien qu'une
-lettre accentuée ou un emoji compte pour un.
+lettre accentuée compte pour un et non pour deux. Un emoji composé de
+plusieurs points de code, une famille ou un drapeau, compte encore pour
+le nombre dont il est fait.
 
 **Le Markdown est compté tel qu'écrit.** Les titres, les marqueurs
 d'emphase, les URL des liens et les blocs de code sont tous de la prose
@@ -102,15 +104,17 @@ parce qu'un `---` seul sur la première ligne d'un fichier Markdown est
 une ligne horizontale. Une sélection est toujours comptée exactement
 telle qu'elle est sélectionnée, en-tête compris.
 
-**Les réglages.** Ils vivent tous sous le préfixe `textAnalyzer.`, et
-chacun peut être surchargé par projet depuis l'onglet **Espace de
-travail** des réglages.
+## Réglages
+
+Les réglages vivent tous sous le préfixe `textAnalyzer.`, et chacun
+peut être surchargé par projet depuis l'onglet **Espace de travail**
+des réglages.
 
 | Réglage | Défaut | Ce qu'il fait |
 |---|---|---|
 | `locale` | (langue de l'éditeur) | Langue dans laquelle le texte est analysé. Elle décide où les mots et les phrases sont coupés, et quelle liste de mots grammaticaux sert au filtre du panneau. Le sélecteur liste toutes les langues ISO 639-1, et sa copie dans le panneau surcharge le réglage pour l'espace de travail courant. Une étiquette hors liste, comme la variante régionale `en-GB`, fonctionne malgré tout si elle est écrite directement dans `settings.json` |
 | `statusBarLanguages` | markdown, plaintext | Identifiants de langage analysés en continu, avec leur nombre de mots dans la barre d'état. Les autres fichiers ne sont analysés que lorsque le panneau est ouvert, pour que le comptage ne coûte jamais rien là où vous n'écrivez pas |
-| `skipFrontMatter` | activé | Ignorer l'en-tête de métadonnées d'un billet de blog au lieu de le compter comme de la prose |
+| `skipFrontMatter` | activé | Ignorer l'en-tête de métadonnées au lieu de le compter comme de la prose |
 | `fontSize` | 13 px | Taille de police de base du panneau, dont dérive le reste de son texte. `0` suit la taille de police de l'éditeur |
 
 Le filtre de mots grammaticaux est livré avec une liste française et
@@ -141,8 +145,8 @@ npm run test:integration  # tests de fumée dans un Extension Host
 ## Licence
 
 Domaine public via l'[Unlicense](LICENSE). Le choix est éthique, pas
-pratique : une partie de ce code a été produite avec des outils d'IA
-dont les corpus d'entraînement ont moissonné du travail humain non
-rémunéré. Verser le résultat au domaine public le rend aux communs où
-ces corpus ont puisé. Il est demandé aux contributeurs de faire la même
-dédicace, voir [PATENTS](PATENTS).
+pratique : tout ce code a été produit avec des outils d'IA dont les
+corpus d'entraînement ont moissonné du travail humain non rémunéré.
+Verser le résultat au domaine public le rend aux communs où ces corpus
+ont puisé. Il est demandé aux contributeurs la même renonciation, voir
+[PATENTS](PATENTS).

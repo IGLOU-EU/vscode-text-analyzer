@@ -1,6 +1,6 @@
 {
   "ext.displayName": "Text Analyzer",
-  "ext.description": "Live character, word, sentence and paragraph counts, with a clickable word-frequency list, for writing prose.",
+  "ext.description": "Counts characters, words, sentences and paragraphs as you write, with a word-frequency list that makes your repetitions visible.",
   "cmd.category": "Text Analyzer",
   "cmd.openPanel": "Open Statistics Panel",
   "cmd.clearHighlight": "Clear Word Highlight",

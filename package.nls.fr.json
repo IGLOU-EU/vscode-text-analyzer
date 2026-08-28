@@ -1,6 +1,6 @@
 {
   "ext.displayName": "Text Analyzer",
-  "ext.description": "Comptage en direct des caractères, mots, phrases et paragraphes, avec une liste de fréquence des mots cliquable, pour écrire de la prose.",
+  "ext.description": "Compte les caractères, les mots, les phrases et les paragraphes pendant que vous écrivez, avec une liste de fréquence des mots qui rend vos répétitions visibles.",
   "cmd.category": "Text Analyzer",
   "cmd.openPanel": "Ouvrir le panneau de statistiques",
   "cmd.clearHighlight": "Effacer le surlignage du mot",
